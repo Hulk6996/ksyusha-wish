@@ -40,12 +40,29 @@
 <canvas id="model"></canvas>
 <canvas id="flames"></canvas>
 </div>
+<figure class="photo">
+<img src="portrait.png" width="640" height="640" alt="Ксюша с очень серьёзным выражением лица">
+<svg class="hat" viewBox="0 0 124 146" aria-hidden="true">
+  <defs><clipPath id="cone"><path d="M7 122L62 13L117 122Q65 144 7 122Z"/></clipPath></defs>
+  <g clip-path="url(#cone)">
+    <path d="M0 0H124V146H0Z" fill="#c5f96c"/>
+    <path d="M23 32L99 12M12 72L106 46M0 113L123 79M-2 154L135 113" stroke="#00935f" stroke-width="16"/>
+  </g>
+  <path d="M7 122Q65 144 117 122" fill="none" stroke="#fff1b1" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="62" cy="15" r="14" fill="#ffce47"/>
+</svg>
+<figcaption>Со второй тоже считается!</figcaption>
+</figure>
 <footer>
+<div class="note"><strong>Ну что, с днюхой!</strong>А остальное скажу вечером.</div>
+<div class="actions">
 <button class="ts-button" type="button"><span>Готова</span><svg aria-hidden="true" viewBox="0 0 52 52"><use href="#star"/></svg></button>
+<button id="sound" type="button"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 4H8V16H5ZM12 4H15V16H12Z"/></svg><span>Пауза</span></button>
+</div>
 <div id="count" role="status" aria-atomic="true"></div>
-<div class="note">Ну чё, с днюхой!<br>Остальное скажу вечером</div>
 </footer>
 </main>
+<audio id="music" preload="none" src="dynasty.mp3"></audio>
 <canvas id="party" aria-hidden="true"></canvas>
 <script type="application/json" id="fallback">/*MODEL*/</script>
 <script>/*APP*/</script>

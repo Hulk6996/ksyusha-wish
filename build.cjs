@@ -12,4 +12,13 @@ licenses+=read('node_modules/three/LICENSE');
 const js=esbuild.buildSync({entryPoints:['app.js'],bundle:true,write:false,minify:true,target:['es2020']}).outputFiles[0].text;
 let html=read('page.html').replace('/*STYLE*/',()=>css+read('style.css')).replace('/*APP*/',()=>js).replace('</head>',()=> '<!--\n'+licenses.replaceAll('--','—')+'-->\n</head>');
 if(fs.existsSync('fallback.json'))html=html.replace('/*MODEL*/',()=>read('fallback.json'));
-fs.writeFileSync('index.html',html);
+if(process.argv.includes('--web')){
+  fs.mkdirSync('site',{recursive:true});
+  for(const name of ['portrait.png','dynasty.mp3'])fs.copyFileSync(name,'site/'+name);
+  fs.writeFileSync('site/index.html',html);
+}else{
+  for(const [name,type] of [['portrait.png','image/png'],['dynasty.mp3','audio/mpeg']]){
+    html=html.replace('src="'+name+'"',()=> 'src="data:'+type+';base64,'+fs.readFileSync(name).toString('base64')+'"');
+  }
+  fs.writeFileSync('index.html',html);
+}

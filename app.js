@@ -1,7 +1,53 @@
 import {makeCake} from './cake.js';
 const $=q=>document.querySelector(q);
-const block=$('main'),button=$('button'),stage=$('#stage'),model=$('#model'),fire=$('#flames'),ctx=fire.getContext('2d'),count=$('#count');
+const block=$('main'),button=$('.ts-button'),stage=$('#stage'),model=$('#model'),fire=$('#flames'),ctx=fire.getContext('2d'),count=$('#count');
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const music=$('#music'),sound=$('#sound');
+let audioContext,buffer,source,startedAt=0,offset=0,playing=false,playId=0;
+function showPlayback(on){
+  playing=on;
+  sound.querySelector('span').textContent=on?'Пауза':'Включить трек';
+  sound.querySelector('path').setAttribute('d',on?'M5 4H8V16H5ZM12 4H15V16H12Z':'M5 3L17 10L5 17Z');
+}
+function prepareMusic(){
+  try{
+    const AudioEngine=window.AudioContext||window.webkitAudioContext;
+    audioContext??=new AudioEngine();
+    audioContext.resume().catch(()=>{});
+    if(!buffer)buffer=fetch(music.src).then(r=>r.arrayBuffer()).then(bytes=>audioContext.decodeAudioData(bytes)).catch(()=>null);
+  }catch{music.load()}
+}
+function stopMusic(reset=false){
+  ++playId;
+  if(source){
+    offset+=audioContext.currentTime-startedAt;
+    source.onended=null;source.stop();source.disconnect();source=null;
+  }
+  music.pause();
+  if(reset){offset=0;music.currentTime=0}
+  showPlayback(false);
+}
+async function playMusic(){
+  const id=++playId;
+  const clip=await buffer;
+  if(id!==playId||round!==2)return;
+  try{
+    if(clip&&audioContext.state==='running'){
+      source=audioContext.createBufferSource();source.buffer=clip;
+      source.connect(audioContext.destination);
+      source.onended=()=>{source.disconnect();source=null;offset=0;showPlayback(false)};
+      startedAt=audioContext.currentTime;source.start(0,offset%clip.duration);
+    }else{
+      await music.play();
+    }
+    if(id===playId)showPlayback(true);
+  }catch{if(id===playId)showPlayback(false)}
+}
+music.addEventListener('ended',()=>showPlayback(false));
+sound.addEventListener('click',()=>{
+  if(playing)stopMusic();else {prepareMusic();playMusic()}
+});
+showPlayback(false);
 // Backup frames come from the same model with exactly the same camera.
 function makeBackup(){
   const frames=JSON.parse($('#fallback').textContent).map(([src,pts])=>{
@@ -29,6 +75,7 @@ catch{draw=makeBackup()}
 model.addEventListener('webglcontextlost',()=>{draw=makeBackup();lastAngle=null});
 let active=false,round=0,start=0,lastAngle=null,angle=.162,points,w,h;
 function resize(){
+  if(!stage.clientWidth||!stage.clientHeight)return;
   let dpr=Math.min(devicePixelRatio*1.25,2.7);
   w=fire.width=Math.round(stage.clientWidth*dpr);h=fire.height=Math.round(stage.clientHeight*dpr);
   lastAngle=null;
@@ -67,15 +114,18 @@ function smoke(x,y,scale,t,i){
   }
   ctx.stroke();ctx.restore();
 }
+const turnTime=4,beat=1.2;
 let live=5;
 function render(t){
+  if(round===2)return;
   const sec=t*.001,elapsed=active?(t-start)/1000:0;
   if(active)advance(elapsed);
+  if(round===2)return;
   if(lastAngle!==angle){points=draw(angle,w,h);lastAngle=angle}
   ctx.clearRect(0,0,w,h);live=0;
-  const wind=active&&!calm.matches?Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,(elapsed-2.06)/.83)))):0;
+  const wind=active&&!calm.matches?Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,(elapsed-turnTime-.06)/.83)))):0;
   for(let i=0;i<5;i++){
-    const [x,y,s]=points[i],at=round===1?2.54:2.27+i*.105;
+    const [x,y,s]=points[i],at=turnTime+(round===1?.54:.27+i*.105);
     const age=active?elapsed-at:0;
     let level=round===2||round===1&&i!==2?0:1;
     if(active&&level&&(i!==2||round===1)){
@@ -92,23 +142,25 @@ function pop(el){
 const title=$('h1'),hint=$('#hint'),initial=title.innerHTML,help=hint.textContent;
 let lastNum=0;
 function advance(elapsed){
-  const u=Math.min(1,elapsed/2);
-  angle=.162+(calm.matches||u===1?0:Math.PI*2*u*u*(3-2*u));
-  const n=3-Math.floor(elapsed);
+  const u=Math.max(0,Math.min(1,elapsed/turnTime));
+  // Both angular speed and acceleration approach zero at the end.
+  angle=.162+(calm.matches||u===1?0:Math.PI*2*(u-Math.sin(2*Math.PI*u)/(2*Math.PI)));
+  const n=elapsed<turnTime-2*beat?0:elapsed<turnTime-beat?3:elapsed<turnTime?2:1;
   if(n>0&&n!==lastNum){
     count.textContent=n;pop(count);lastNum=n;
     if(n===1){title.innerHTML='Дуй <br>на экран!';hint.textContent='Задувай скорей!';pop(title)}
   }
-  if(elapsed>=3){
+  if(round===1&&elapsed>=turnTime+.88&&!calm.matches)block.classList.add('leaving');
+  if(elapsed>=turnTime+(round===1&&!calm.matches?1.42:beat)){
     round++;active=false;lastNum=0;count.textContent='';
     if(round===1){
       block.dataset.mode='retry';title.innerHTML='Ну даёшь! <br>Давай ещё раз?';
       hint.textContent='Осталась одна свечка. На «один» дуй сильнее!';
       stage.setAttribute('aria-label','На торте осталась гореть одна свеча');
     }else{
-      block.dataset.mode='done';title.innerHTML='С днём рождения, <br>Ксюша!';
+      block.classList.remove('leaving');stage.dataset.lit='0';block.dataset.mode='done';title.innerHTML='С днём рождения, <br>Ксюша!';
       button.querySelector('span').textContent='Ещё разок';stage.setAttribute('aria-label','Все свечи погасли');
-      celebrate();
+      playMusic();celebrate();
     }
     pop(title);button.focus({preventScroll:true});
   }
@@ -118,9 +170,10 @@ button.addEventListener('click',()=>{
   if(active)return;
   if(round===2){
     round=0;block.dataset.mode='intro';button.querySelector('span').textContent='Готова';
-    title.innerHTML=initial;hint.textContent=help;stage.setAttribute('aria-label',initialLabel);stopParty();return;
+    title.innerHTML=initial;hint.textContent=help;stage.setAttribute('aria-label',initialLabel);
+    stopMusic(true);stopParty();resize();requestAnimationFrame(render);return;
   }
-  active=true;start=performance.now();block.dataset.mode='spin';
+  prepareMusic();active=true;start=performance.now();block.dataset.mode='spin';
   title.innerHTML=round?'Последняя <br>свечка!':'Загадывай <br>желание!';
   hint.textContent='Приготовься дуть на «один»';advance(0);
 });
