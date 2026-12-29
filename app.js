@@ -1,7 +1,18 @@
 import {makeCake} from './cake.js';
 const $=q=>document.querySelector(q);
-const block=$('main'),button=$('.ts-button'),stage=$('#stage'),model=$('#model'),fire=$('#flames'),ctx=fire.getContext('2d'),count=$('#count');
+const block=$('main'),button=$('main .ts-button'),stage=$('#stage'),model=$('#model'),fire=$('#flames'),ctx=fire.getContext('2d'),count=$('#count');
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const welcome=$('#welcome');
+function openCard(){
+  if(!block.inert)return;
+  block.inert=false;
+  welcome.classList.add('leaving');
+  welcome.inert=true;
+  button.focus({preventScroll:true});
+  setTimeout(()=>welcome.remove(),calm.matches?0:450);
+}
+$('#open-card').addEventListener('click',openCard);
+welcome.addEventListener('keydown',e=>{if(e.key==='Escape')openCard()});
 const music=$('#music'),sound=$('#sound');
 let audioContext,buffer,source,startedAt=0,offset=0,playing=false,playId=0;
 function showPlayback(on){

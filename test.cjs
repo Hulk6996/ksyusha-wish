@@ -19,7 +19,14 @@ const check=async (mode,lit,tag)=>{
   assert(sizes[0]<=dims[0]&&sizes[1]<=dims[1]+1);
 };
 const click=async()=>name==='desktop'?page.keyboard.press('Enter'):page.tap('.ts-button');
-await check('intro',5,'');if(name==='desktop')await page.keyboard.press('Tab');
+assert(await page.locator('#welcome').isVisible());
+assert(await page.locator('main').evaluate(el=>el.inert));
+assert(await page.locator('#music').evaluate(el=>el.paused));
+await page.screenshot({path:name+'-welcome.png'});
+assert(await page.locator('#welcome').evaluate(el=>el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1));
+if(name==='desktop')await page.keyboard.press('Enter');else await page.tap('#open-card');
+await page.waitForSelector('#welcome',{state:'detached',timeout:3000});
+await check('intro',5,'');
 await click();
 if(name==='phone'){await page.waitForTimeout(620);await page.screenshot({path:'spin.png'});await page.waitForTimeout(1300);await page.screenshot({path:'blow.png'})}
 await check('retry',1,'-again');assert(!(await page.locator('#sound').isVisible()));
@@ -31,6 +38,7 @@ await page.click('#sound');assert.equal(await page.innerText('#sound'),'Вклю
 await page.click('#sound');await page.waitForFunction(()=>document.querySelector('#sound').innerText==='Пауза');
 await page.click('.ts-button');await check('intro',5,'-reset');
 assert.equal(await page.textContent('#sound'),'Включить трек');
+assert.equal(await page.locator('#welcome').count(),0);
 console.log(name,JSON.stringify(await page.evaluate(()=>states)),errors);assert(!errors.length);
 await page.close();
 }));

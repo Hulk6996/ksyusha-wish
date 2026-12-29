@@ -28,7 +28,7 @@
 <svg class="deco f" viewBox="0 0 52 52"><use href="#star"/></svg>
 <div class="sprinkles"></div>
 </div>
-<main data-mode="intro">
+<main data-mode="intro" inert>
 <header>
 <div class="signature">Для Ксюши<svg viewBox="0 0 52 52" aria-hidden="true"><use href="#burst"/></svg></div>
 <div aria-live="polite" aria-atomic="true">
@@ -62,6 +62,20 @@
 <div id="count" role="status" aria-atomic="true"></div>
 </footer>
 </main>
+<section id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-note">
+<div class="welcome-inner">
+<svg class="headphones" aria-hidden="true" viewBox="0 0 160 110" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="8">
+<path d="M37 78V56a43 43 0 0 1 86 0v22"/>
+<rect x="34" y="58" width="23" height="38" rx="10" fill="#184d38"/>
+<rect x="103" y="58" width="23" height="38" rx="10" fill="#184d38"/>
+<path d="M17 51 6 46m18-11L13 23m129 28 12-5m-18-11 11-12" stroke="#ffde75" stroke-width="5"/>
+</svg>
+<h2 id="welcome-title">Ксюша, звук<br>на <em>67%!</em></h2>
+<p id="welcome-note">Если ты одна, включай погромче.<br>Если нет, надень наушники.</p>
+<p class="aside">Почему 67? Такса так решила.</p>
+<button id="open-card" class="ts-button" type="button" autofocus>Поехали!<svg aria-hidden="true" viewBox="0 0 52 52"><use href="#star"/></svg></button>
+</div>
+</section>
 <audio id="music" preload="none" src="dynasty.mp3"></audio>
 <canvas id="party" aria-hidden="true"></canvas>
 <script type="application/json" id="fallback">/*MODEL*/</script>

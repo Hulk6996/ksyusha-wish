@@ -84,4 +84,21 @@ footer{height:15svh}#hint{font-size:14px}.signature{margin-bottom:1svh}
 [data-mode=done] .note{font-size:4svh}
 [data-mode=spin] #count{font-size:14svh}
 }
+body:has(#welcome:not(.leaving)){overflow:hidden}
+#welcome{position:fixed;inset:0;z-index:5;display:flex;overflow:auto;background:rgba(3,34,26,.66);backdrop-filter:blur(19px);-webkit-backdrop-filter:blur(19px);transition:opacity .42s ease}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  body:has(#welcome:not(.leaving)) :is(main,.paper){filter:blur(15px)}
+}
+.welcome-inner{margin:auto;padding:clamp(22px,5svh,70px) 10px;text-align:center;width:100%;transition:transform .4s ease}
+.headphones{width:clamp(92px,min(31vw,17svh),178px);transform:rotate(-9deg);color:var(--accent);margin-bottom:2.1svh}
+#welcome h2{margin:0;font:830 clamp(39px,min(12.8vw,10svh),104px)/.98 Rubik,Arial,sans-serif;letter-spacing:-.043em}
+#welcome em{font-style:normal;color:var(--accent)}
+#welcome-note{margin:3.1svh 0 0;font-size:clamp(15px,min(4.85vw,2.95svh),27px);line-height:1.35;letter-spacing:-.02em;color:#efffea}
+#welcome .aside{margin:1.8svh 0 4.8svh;font:400 clamp(21px,min(6.6vw,4svh),38px)/1 Marck,cursive;letter-spacing:-.04em;color:#ffe399;transform:rotate(-3deg)}
+#welcome.leaving{opacity:0}
+#welcome.leaving .welcome-inner{transform:translateY(-14px) scale(.96)}
+@media(max-height:460px){
+  .headphones{width:70px}#welcome h2{font-size:10svh}.welcome-inner{padding:10px}
+  #welcome .aside{margin-bottom:3svh}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
