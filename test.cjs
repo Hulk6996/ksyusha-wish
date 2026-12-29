@@ -28,7 +28,14 @@ if(name==='desktop')await page.keyboard.press('Enter');else await page.tap('#ope
 await page.waitForSelector('#welcome',{state:'detached',timeout:3000});
 await check('intro',5,'');
 await click();
-if(name==='phone'){await page.waitForTimeout(620);await page.screenshot({path:'spin.png'});await page.waitForTimeout(1300);await page.screenshot({path:'blow.png'})}
+for(const number of ['3','2','1']){
+  await page.waitForFunction(n=>document.querySelector('main.counting #count')?.textContent===n,number,{timeout:4500});
+  await page.waitForTimeout(410);
+  if(name==='phone'||number==='1')await page.screenshot({path:name+'-count-'+number+'.png'});
+}
+await page.waitForFunction(()=>document.querySelector('h1').innerText.includes('Дуй'),null,{timeout:2500});
+await page.waitForFunction(()=>getComputedStyle(document.querySelector('main'),'::before').opacity==='0',null,{timeout:200});
+if(name==='phone')await page.screenshot({path:'blow.png'});
 await check('retry',1,'-again');assert(!(await page.locator('#sound').isVisible()));
 await click();await check('done',0,'-end');
 assert(!(await page.locator('#stage').isVisible()));

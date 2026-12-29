@@ -33,12 +33,15 @@
 <div class="signature">Для Ксюши<svg viewBox="0 0 52 52" aria-hidden="true"><use href="#burst"/></svg></div>
 <div aria-live="polite" aria-atomic="true">
 <h1>Готова загадать <br>желание?</h1>
-<p id="hint">Загадай желание. На «один» подуй на экран!</p>
+<p id="hint">Загадай желание. После отсчёта подуй на экран!</p>
 </div>
 </header>
+<div class="scene">
 <div id="stage" role="img" aria-label="Шоколадный торт в форме таксы с пятью горящими свечами">
 <canvas id="model"></canvas>
 <canvas id="flames"></canvas>
+</div>
+<div id="count" role="status" aria-atomic="true"></div>
 </div>
 <figure class="photo">
 <img src="portrait.png" width="640" height="640" alt="Ксюша с очень серьёзным выражением лица">
@@ -59,7 +62,6 @@
 <button class="ts-button" type="button"><span>Готова</span><svg aria-hidden="true" viewBox="0 0 52 52"><use href="#star"/></svg></button>
 <button id="sound" type="button"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 4H8V16H5ZM12 4H15V16H12Z"/></svg><span>Пауза</span></button>
 </div>
-<div id="count" role="status" aria-atomic="true"></div>
 </footer>
 </main>
 <section id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-note">

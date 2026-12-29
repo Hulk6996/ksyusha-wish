@@ -175,7 +175,7 @@ export function makeCake(canvas) {
   let width,height,scale;
   return (angle,w,h)=>{
     if(width!==w||height!==h){
-      width=w;height=h;scale=Math.min(w/8.78,h/4.44);
+      width=w;height=h;scale=Math.min(w/8.78,h/6);
       camera.right=w/(2*scale);camera.left=-camera.right;
       camera.top=h/(2*scale);camera.bottom=-camera.top;
       camera.updateProjectionMatrix();renderer.setSize(w,h,false);

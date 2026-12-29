@@ -8,7 +8,7 @@ await page.addScriptTag({content:esbuild.buildSync({entryPoints:['cake.js'],bund
 const data=await page.evaluate(()=>{
  const canvas=document.querySelector('canvas'),draw=Cake.makeCake(canvas),frames=[];
  for(let i=0;i<48;i++){
-   let w=i===0?1317:659,h=i===0?666:333;
+   let w=i===0?1317:659,h=i===0?900:450;
    const pts=draw(.162+Math.PI*2*i/48,w,h);
    frames.push([canvas.toDataURL('image/webp',i===0?.95:.82),pts.map(([x,y,s])=>[+(x/w).toFixed(5),+(y/h).toFixed(5)])]);
  }

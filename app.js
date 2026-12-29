@@ -69,8 +69,8 @@ function makeBackup(){
   let latest;
   return (angle,w,h)=>{
     const i=Math.round((angle-.162)*48/(Math.PI*2))%48;
-    const frame=latest=frames[i],scale=Math.min(w/8.78,h/4.44);
-    const dx=scale*8.78,dy=scale*4.44;
+    const frame=latest=frames[i],scale=Math.min(w/8.78,h/6);
+    const dx=scale*8.78,dy=scale*6;
     function paint(){
       if(latest!==frame)return;
       view.width=w;view.height=h;
@@ -88,7 +88,7 @@ let active=false,round=0,start=0,lastAngle=null,angle=.162,points,w,h;
 function resize(){
   if(!stage.clientWidth||!stage.clientHeight)return;
   let dpr=Math.min(devicePixelRatio*1.25,2.7);
-  w=fire.width=Math.round(stage.clientWidth*dpr);h=fire.height=Math.round(stage.clientHeight*dpr);
+  w=fire.width=Math.round(stage.clientWidth*dpr);h=fire.height=Math.round(stage.clientHeight*dpr*6/4.44);
   lastAngle=null;
 }
 new ResizeObserver(resize).observe(stage);resize();
@@ -125,7 +125,7 @@ function smoke(x,y,scale,t,i){
   }
   ctx.stroke();ctx.restore();
 }
-const turnTime=4,beat=1.2;
+const turnTime=4,beat=1.2,blowAt=turnTime+1;
 let live=5;
 function render(t){
   if(round===2)return;
@@ -134,9 +134,9 @@ function render(t){
   if(round===2)return;
   if(lastAngle!==angle){points=draw(angle,w,h);lastAngle=angle}
   ctx.clearRect(0,0,w,h);live=0;
-  const wind=active&&!calm.matches?Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,(elapsed-turnTime-.06)/.83)))):0;
+  const wind=active&&!calm.matches?Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,(elapsed-blowAt-.06)/.83)))):0;
   for(let i=0;i<5;i++){
-    const [x,y,s]=points[i],at=turnTime+(round===1?.54:.27+i*.105);
+    const [x,y,s]=points[i],at=blowAt+(round===1?.54:.27+i*.105);
     const age=active?elapsed-at:0;
     let level=round===2||round===1&&i!==2?0:1;
     if(active&&level&&(i!==2||round===1)){
@@ -157,16 +157,23 @@ function advance(elapsed){
   // Both angular speed and acceleration approach zero at the end.
   angle=.162+(calm.matches||u===1?0:Math.PI*2*(u-Math.sin(2*Math.PI*u)/(2*Math.PI)));
   const n=elapsed<turnTime-2*beat?0:elapsed<turnTime-beat?3:elapsed<turnTime?2:1;
-  if(n>0&&n!==lastNum){
+  if(elapsed>=blowAt-.3){
+    block.classList.remove('counting');
+    count.classList.remove('pop');
+    if(elapsed>=blowAt&&lastNum!==-1){
+      lastNum=-1;count.textContent='';
+      title.innerHTML='Дуй <br>на экран!';hint.textContent='Задувай скорей!';pop(title);
+    }
+  }else if(n>0&&n!==lastNum){
+    block.classList.add('counting');
     count.textContent=n;pop(count);lastNum=n;
-    if(n===1){title.innerHTML='Дуй <br>на экран!';hint.textContent='Задувай скорей!';pop(title)}
   }
-  if(round===1&&elapsed>=turnTime+.88&&!calm.matches)block.classList.add('leaving');
-  if(elapsed>=turnTime+(round===1&&!calm.matches?1.42:beat)){
+  if(round===1&&elapsed>=blowAt+.88&&!calm.matches)block.classList.add('leaving');
+  if(elapsed>=blowAt+(round===1&&!calm.matches?1.42:beat)){
     round++;active=false;lastNum=0;count.textContent='';
     if(round===1){
       block.dataset.mode='retry';title.innerHTML='Ну даёшь! <br>Давай ещё раз?';
-      hint.textContent='Осталась одна свечка. На «один» дуй сильнее!';
+      hint.textContent='Осталась одна свечка. Теперь дуй сильнее!';
       stage.setAttribute('aria-label','На торте осталась гореть одна свеча');
     }else{
       block.classList.remove('leaving');stage.dataset.lit='0';block.dataset.mode='done';title.innerHTML='С днём рождения, <br>Ксюша!';
@@ -186,7 +193,7 @@ button.addEventListener('click',()=>{
   }
   prepareMusic();active=true;start=performance.now();block.dataset.mode='spin';
   title.innerHTML=round?'Последняя <br>свечка!':'Загадывай <br>желание!';
-  hint.textContent='Приготовься дуть на «один»';advance(0);
+  hint.textContent='Дуй, когда исчезнет единица';advance(0);
 });
 let animation;
 function stopParty(){

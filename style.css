@@ -10,6 +10,9 @@ h1{font-weight:820;font-size:var(--t);line-height:.96;letter-spacing:-.032em;mar
 #hint{font-size:clamp(16px,min(1.7vw,2.4svh),26px);font-weight:430;line-height:1.28;margin:2.1svh auto 0;color:#c3e3cf;letter-spacing:-.022em;max-width:92vw;text-wrap:balance}
 #stage{width:min(99vw,103svh,1180px);height:min(46svh,55vw,550px);position:relative;flex:none;margin:1.55svh 0 1.15svh}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scene{position:relative;display:flow-root;flex:none}
+/* Leave room for the platter's near rim without resizing the cake. */
+#stage canvas{height:calc(100% * 6 / 4.44);top:calc(50% - 300% / 4.44);bottom:auto}
 footer{height:clamp(64px,9svh,100px);display:grid;place-items:center;position:relative}
 .ts-button{display:inline-flex;align-items:center;justify-content:center;gap:.45em;font:650 clamp(22px,3.05svh,34px)/1 Rubik,Arial,sans-serif;letter-spacing:-.035em;color:#123d29;background:var(--accent);border:none;cursor:pointer;min-width:9.2em;height:2.8em;padding:0 1.2em;border-radius:20em;box-shadow:0 .17em 0 #78ae3d,0 .48em .78em #011b1690,inset 0 2px 0 #ffffff38;transition:transform .18s,box-shadow .18s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .ts-button svg{width:1.06em;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
@@ -17,8 +20,13 @@ footer{height:clamp(64px,9svh,100px);display:grid;place-items:center;position:re
 @media(hover:hover){.ts-button:hover{transform:translateY(-3px) scale(1.025);background:#d4ff84}}
 .ts-button:active{transform:translateY(4px);box-shadow:0 .05em 0 #78ae3d}
 .actions{display:flex;align-items:center;justify-content:center;gap:14px}
-.note,#count,#sound,.photo,[data-mode=spin] .actions{display:none}
-[data-mode=spin] #count{position:absolute;display:block;color:var(--accent);font-size:clamp(70px,12svh,135px);font-weight:820;line-height:.83;letter-spacing:-.06em}
+.note,#sound,.photo,[data-mode=spin] .actions,[data-mode=done] .scene{display:none}
+main::before{content:'';position:fixed;inset:0;background:#00140f;opacity:0;pointer-events:none;z-index:2;transition:opacity .18s ease}
+main.counting::before{opacity:.52}
+#count{position:absolute;z-index:3;inset:0;display:grid;place-items:center;pointer-events:none;font:830 min(40vw,30svh,344px)/1 Rubik,Arial,sans-serif;color:rgba(248,255,225,.68);-webkit-text-stroke:.008em rgba(242,255,226,.74);opacity:0;transition:opacity .19s ease;padding-top:8%}
+.counting #count{opacity:1}
+#count.pop{animation:count-in .4s cubic-bezier(.15,.82,.22,1) both}
+@keyframes count-in{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
 [data-mode=done] :is(#stage,.signature,#hint,.ts-button svg){display:none}
 [data-mode=done] h1{font-size:min(8.35svh,9.4vw,92px)}
 [data-mode=done] footer{height:auto;gap:1.75svh;animation:arrive .55s .52s both}
@@ -35,7 +43,6 @@ footer{height:clamp(64px,9svh,100px);display:grid;place-items:center;position:re
 #sound svg{width:1.15em;fill:currentColor}
 #sound:focus-visible{outline:2px solid #fff}
 [data-mode=done] .ts-button:before{content:'↻';font-size:1.3em;line-height:1}
-[data-mode=spin] #count:empty:after{content:'•••';font-size:.46em;letter-spacing:.14em;vertical-align:middle}
 main.leaving #stage{animation:away .52s ease-in both}
 main.leaving header,main.leaving footer{animation:fade .34s both}
 @keyframes away{to{transform:translateY(4svh) scale(.8);opacity:0}}
@@ -82,7 +89,6 @@ footer{height:15svh}#hint{font-size:14px}.signature{margin-bottom:1svh}
 [data-mode=done] footer{gap:0}
 [data-mode=done] .photo{width:34svh;font-size:2.6svh;margin:4svh auto}
 [data-mode=done] .note{font-size:4svh}
-[data-mode=spin] #count{font-size:14svh}
 }
 body:has(#welcome:not(.leaving)){overflow:hidden}
 #welcome{position:fixed;inset:0;z-index:5;display:flex;overflow:auto;background:rgba(3,34,26,.66);backdrop-filter:blur(19px);-webkit-backdrop-filter:blur(19px);transition:opacity .42s ease}
@@ -101,4 +107,4 @@ body:has(#welcome:not(.leaving)){overflow:hidden}
   .headphones{width:70px}#welcome h2{font-size:10svh}.welcome-inner{padding:10px}
   #welcome .aside{margin-bottom:3svh}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,main::before{animation:none!important;transition:none!important}}
