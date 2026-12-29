@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "@fontsource-variable/rubik": "^6.0.0",
+    "@fontsource/marck-script": "^6.0.0",
+    "esbuild": "^0.25.10",
+    "playwright-core": "^1.56.1",
+    "three": "^0.180.0"
+  },
+  "name": "ksyusha-wish",
+  "scripts": {
+    "build": "node frames.cjs && node build.cjs",
+    "test": "node test.cjs"
+  }
+}
