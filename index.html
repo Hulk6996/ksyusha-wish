@@ -114,12 +114,23 @@ body:has(#welcome:not(.leaving)){overflow:hidden}
 #welcome h2{margin:0;font:830 clamp(39px,min(12.8vw,10svh),104px)/.98 Rubik,Arial,sans-serif;letter-spacing:-.043em}
 #welcome em{font-style:normal;color:var(--accent)}
 #welcome-note{margin:3.1svh 0 0;font-size:clamp(15px,min(4.85vw,2.95svh),27px);line-height:1.35;letter-spacing:-.02em;color:#efffea}
-#welcome .aside{margin:1.8svh 0 4.8svh;font:400 clamp(21px,min(6.6vw,4svh),38px)/1 Marck,cursive;letter-spacing:-.04em;color:#ffe399;transform:rotate(-3deg)}
+#welcome .aside{margin:1.6svh 0 0;font:400 clamp(21px,min(6.6vw,4svh),38px)/1 Marck,cursive;letter-spacing:-.04em;color:#ffe399;transform:rotate(-3deg)}
+#iphone-note{margin:3.2svh auto 4.6svh;display:flex;align-items:center;justify-content:center;gap:.8em;font-size:clamp(14px,min(4.05vw,2.2svh),21px);line-height:1.34;letter-spacing:-.018em;color:#e3f7e5;text-align:left;width:fit-content;max-width:92vw}
+#iphone-note svg{width:3.5em;color:var(--accent);flex:none}
+#iphone-note p{max-width:17.2em;margin:0;text-wrap:pretty}
+#iphone-note strong{display:block;color:var(--accent);font-weight:680;margin-bottom:.17em}
+#welcome .headphones{width:clamp(76px,min(27vw,13svh),140px);margin-bottom:1.65svh}
+@media(max-height:650px){
+  #iphone-note{margin:2.5svh auto 3.8svh}
+  .welcome-inner{padding:14px 8px}
+}
 #welcome.leaving{opacity:0}
 #welcome.leaving .welcome-inner{transform:translateY(-14px) scale(.96)}
 @media(max-height:460px){
-  .headphones{width:70px}#welcome h2{font-size:10svh}.welcome-inner{padding:10px}
-  #welcome .aside{margin-bottom:3svh}
+  #welcome .headphones{display:none}#welcome h2{font-size:9svh}.welcome-inner{padding:12px}
+  #welcome h2 br{display:none}
+  #welcome-note{margin-top:2svh}
+  #iphone-note{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){*,main::before{animation:none!important;transition:none!important}}
 </style>
@@ -390,7 +401,7 @@ THE SOFTWARE.
 </div>
 </footer>
 </main>
-<section id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-note">
+<section id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-note iphone-note">
 <div class="welcome-inner">
 <svg class="headphones" aria-hidden="true" viewBox="0 0 160 110" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="8">
 <path d="M37 78V56a43 43 0 0 1 86 0v22"/>
@@ -398,9 +409,20 @@ THE SOFTWARE.
 <rect x="103" y="58" width="23" height="38" rx="10" fill="#184d38"/>
 <path d="M17 51 6 46m18-11L13 23m129 28 12-5m-18-11 11-12" stroke="#ffde75" stroke-width="5"/>
 </svg>
-<h2 id="welcome-title">Ксюша, звук<br>на <em>67%!</em></h2>
-<p id="welcome-note">Если ты одна, включай погромче.<br>Если нет, надень наушники.</p>
+<h2 id="welcome-title">Ксюша, звук <br>на <em>67%!</em></h2>
 <p class="aside">Почему 67? Такса так решила.</p>
+<p id="welcome-note">Если ты одна, включай погромче.<br>Если нет, надень наушники.</p>
+<div id="iphone-note">
+<svg viewBox="0 0 70 82" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="25" y="3" width="41" height="76" rx="9" stroke-width="3"/>
+  <path d="M41 10h9" stroke-width="4"/>
+  <path d="M21 32v8m0 6v8" stroke-width="2.5" opacity=".7"/>
+  <path d="M21 17v6" stroke-width="4.5" stroke="#ffde75"/>
+  <path d="M2 20h12m-5-5 5 5-5 5" stroke-width="3.2" stroke="#ffde75"/>
+  <path d="M38 48c5-5 0-13 8-13s3 8 8 13zm6 4q2 3 4 0M36 40q0-4 3-7m17 7q0-4-3-7" stroke-width="2.4"/>
+</svg>
+<p><strong>iPhone 16 в бесшумном режиме?</strong>Зажми верхнюю кнопку слева, чтобы включить звук.</p>
+</div>
 <button id="open-card" class="ts-button" type="button" autofocus>Поехали!<svg aria-hidden="true" viewBox="0 0 52 52"><use href="#star"/></svg></button>
 </div>
 </section>

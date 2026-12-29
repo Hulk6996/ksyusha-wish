@@ -4,7 +4,7 @@ const url=process.argv[2]||'file:///'+process.cwd().replaceAll('\\','/')+'/index
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
 try {
 await Promise.all(['desktop','phone','backup'].map(async name=>{
-const dims={desktop:[1366,840],phone:[390,844],backup:[320,568]}[name];
+const dims={desktop:[1366,840],phone:[393,852],backup:[320,568]}[name];
 const page=await browser.newPage({viewport:{width:dims[0],height:dims[1]},reducedMotion:name==='backup'?'reduce':'no-preference',hasTouch:name!=='desktop'});
 const errors=[];page.on('pageerror',err=>errors.push(err.message));
 if(name==='backup')await page.addInitScript(()=>{const ctx=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...args){if(t==='webgl2')return null;return ctx.call(this,t,...args)}});
@@ -20,6 +20,8 @@ const check=async (mode,lit,tag)=>{
 };
 const click=async()=>name==='desktop'?page.keyboard.press('Enter'):page.tap('.ts-button');
 assert(await page.locator('#welcome').isVisible());
+assert(await page.locator('#iphone-note').isVisible());
+assert.match(await page.innerText('#iphone-note'),/верхнюю кнопку слева/);
 assert(await page.locator('main').evaluate(el=>el.inert));
 assert(await page.locator('#music').evaluate(el=>el.paused));
 await page.screenshot({path:name+'-welcome.png'});
